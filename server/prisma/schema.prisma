@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Topic {
+  id          String   @id @default(cuid())
+  name        String
+  color       String   @default("#6366f1")
+  jiraKey        String?  @unique
+  jiraId         String?  @unique
+  jiraStatus     String?
+  jiraProject    String?
+  jiraParentKey  String?
+  jiraParentName String?
+  description    String?
+  group          String?
+  tags           String[] @default([])
+  archived       Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  items       Item[]
+}
+
+model Item {
+  id        String   @id @default(cuid())
+  topicId   String
+  type      ItemType
+  content   String?
+  filename  String?
+  filepath  String?
+  filesize  Int?
+  mimetype  String?
+  title     String?
+  author    String   @default("anonymous")
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+enum ItemType {
+  TEXT
+  FILE
+  LINK
+  CODE
+}
